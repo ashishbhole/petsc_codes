@@ -6,19 +6,22 @@ use variables
 implicit none
 contains
 
-subroutine initial_condition(chi_p, eta_p, fun)
+subroutine initial_condition(xi_p, eta_p, fun)
   implicit none
   integer :: i
-  PetscScalar  :: chi_p, eta_p, fun
-  fun = amplitude * exp(-alpha*((chi_p - chi_0)**2 + (eta_p - eta_0)**2))
+  PetscScalar  :: xi_p, eta_p, fun
+  fun = amplitude * exp(-alpha*((xi_p - xi_0)**2 + (eta_p - eta_0)**2))
 end subroutine initial_condition
 
-subroutine exact_solution(chi_p, eta_p, fun)
+subroutine exact_solution(xi_p, eta_p, fun)
   implicit none
   integer :: i
-  PetscScalar  :: chi_p, eta_p, fun
-  fun = amplitude * exp(-alpha*(  ((chi_p-speed_chi*final_time) - chi_0)**2 &
-                                + ((eta_p-speed_eta*final_time) - eta_0)**2 ) )
+  PetscScalar  :: xi_p, eta_p, fun
+  real(dp)     :: xi_s, eta_s
+  ! trace back along characteristics and wrap into the periodic domain
+  xi_s = xi_min + modulo(xi_p - speed_xi*final_time - xi_min, xi_max - xi_min)
+  eta_s = eta_min + modulo(eta_p - speed_eta*final_time - eta_min, eta_max - eta_min)
+  call initial_condition(xi_s, eta_s, fun)
 end subroutine exact_solution
 
 end module auxillary_conditions

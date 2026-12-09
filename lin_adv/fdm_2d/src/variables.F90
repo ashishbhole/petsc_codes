@@ -25,19 +25,19 @@ implicit none
   TSType             :: time_scheme
 
   ! auxillary condition
-  PetscReal          :: speed_chi = 1.d0, speed_eta = 1.d0    !chi = x and eta = y
-  real(dp)           :: amplitude = 1.d0, alpha = 64.d0, chi_0 = 0.5d0, eta_0= 0.5d0
+  PetscReal          :: speed_xi = 1.d0, speed_eta = 1.d0    !xi = x and eta = y
+  real(dp)           :: amplitude = 1.d0, alpha = 64.d0, xi_0 = 0.5d0, eta_0= 0.5d0
   
-  logical            :: petsc_ts
+  PetscBool          :: petsc_ts
   character*64       :: space_disc
   integer            :: stencil_type         ! 1 for star, 2 for box
   PetscInt           :: stencil_width = 10
 
-  PetscInt           :: N_chi = 100, N_eta = 100
-  PetscReal          :: dchi, deta, chi_min=0.d0, chi_max=1.d0, eta_min=0.d0, eta_max=1.d0 !dchi =dx and deta = dy
+  PetscInt           :: N_xi = 100, N_eta = 100
+  PetscReal          :: dxi, deta, xi_min=0.d0, xi_max=1.d0, eta_min=0.d0, eta_max=1.d0 !dxi =dx and deta = dy
   PetscReal          :: dt, cfl, time=0.d0, final_time
-  PetscInt           :: ibeg, jbeg, N_chi_loc, N_eta_loc
-  PetscInt           :: ibeg_ghosted, N_chi_loc_ghosted
+  PetscInt           :: ibeg, jbeg, N_xi_loc, N_eta_loc
+  PetscInt           :: ibeg_ghosted, N_xi_loc_ghosted
   PetscInt           :: jbeg_ghosted, N_eta_loc_ghosted
   integer            :: ist, ien, gist, gien ! gist : ghosted ist and so on
   integer            :: jst, jen, gjst, gjen

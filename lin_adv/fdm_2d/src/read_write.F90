@@ -26,7 +26,7 @@ subroutine save_solution(iter, ug)
   call DMGetLocalVector(da, ul, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalBegin(da, ug, INSERT_VALUES, ul, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalEnd(da, ug, INSERT_VALUES, ul, ierr); CHKERRQ(ierr)
-  call DMDAVecGetArrayF90(da, ul, ua, ierr); CHKERRQ(ierr)
+  call DMDAVecGetArray(da, ul, ua, ierr); CHKERRQ(ierr)
   write(filename, '(a,i3.3,a,i3.3,a)') 'sol-', rank, '-', iter, '.plt'
   open(10,file=trim(filename))
   write(10,*) "TITLE = solution"
@@ -35,13 +35,12 @@ subroutine save_solution(iter, ug)
               ", J=", jen-jst+1, ", DATAPACKING=POINT"
   do j = jst, jen
   do i = ist, ien
-     write(10, *) chi_min+(i-1)*dchi, eta_min+(j-1)*deta, ua(i,j) !deta = dy and dchi =dx
+     write(10, *) xi_min+i*dxi, eta_min+j*deta, ua(i,j) !deta = dy and dxi =dx
   enddo
   enddo
   close(10)
-  call DMDAVecRestoreArrayF90(da, ul, ua, ierr); CHKERRQ(ierr)
+  call DMDAVecRestoreArray(da, ul, ua, ierr); CHKERRQ(ierr)
   call DMRestoreLocalVector(da, ul, ierr); CHKERRQ(ierr)
-  call VecDestroy(ul,ierr); CHKERRQ(ierr)
 end subroutine save_solution
 
 ! dumps solution in a hdf5 file. it seems there is no way to dump grid also in the same file.
@@ -102,7 +101,7 @@ subroutine get_and_set_parameters()
     stop
   end select
   
-  speed_chi = 1.d0
+  speed_xi = 1.d0
   speed_eta = 1.d0 
   
   ! is broadcasting of variables needed?

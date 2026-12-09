@@ -36,12 +36,12 @@ subroutine CD2(ua, res)
   PetscScalar :: ua(gist:gien,gjst:gjen), res(ist:ien,jst:jen)
   ! Local variables
   integer        :: i, j
-  real(dp) :: idchi, ideta
+  real(dp) :: idxi, ideta
   
-  idchi = 0.5d0/dchi; ideta = 0.5d0/deta
+  idxi = 0.5d0/dxi; ideta = 0.5d0/deta
   do j = jst, jen
   do i = ist, ien
-     res(i,j) = - speed_chi * (ua(i+1,j)-ua(i-1,j)) * idchi &
+     res(i,j) = - speed_xi * (ua(i+1,j)-ua(i-1,j)) * idxi &
                 - speed_eta * (ua(i,j+1)-ua(i,j-1)) * ideta
   enddo
   enddo
@@ -52,16 +52,16 @@ subroutine CD4(ua, res)
   PetscScalar :: ua(gist:gien,gjst:gjen), res(ist:ien,jst:jen)
   ! Local variables
   integer  :: i, j
-  real(dp) :: idchi, ideta, a_m2, a_m1, a_p1, a_p2
+  real(dp) :: idxi, ideta, a_m2, a_m1, a_p1, a_p2
   
   a_m2 =  1.d0/12.d0
   a_m1 = -2.d0/3.d0
   a_p1 = - a_m1
   a_p2 = - a_m2
-  idchi = 1.d0/dchi; ideta = 1.d0/deta
+  idxi = 1.d0/dxi; ideta = 1.d0/deta
   do j = jst, jen
   do i = ist, ien
-     res(i,j) = - speed_chi * (a_m2*ua(i-2,j)+a_m1*ua(i-1,j)+a_p1*ua(i+1,j)+a_p2*ua(i+2,j)) * idchi &
+     res(i,j) = - speed_xi * (a_m2*ua(i-2,j)+a_m1*ua(i-1,j)+a_p1*ua(i+1,j)+a_p2*ua(i+2,j)) * idxi &
                 - speed_eta * (a_m2*ua(i,j-2)+a_m1*ua(i,j-1)+a_p1*ua(i,j+1)+a_p2*ua(i,j+2)) * ideta
   enddo
   enddo
@@ -72,7 +72,7 @@ subroutine CD6(ua, res)
   PetscScalar :: ua(gist:gien,gjst:gjen), res(ist:ien,jst:jen)
   ! Local variables
   integer  :: i, j
-  real(dp) :: idchi, ideta, a_m3, a_m2, a_m1, a_p1, a_p2, a_p3
+  real(dp) :: idxi, ideta, a_m3, a_m2, a_m1, a_p1, a_p2, a_p3
   
   a_m3 = - 1.d0/60.d0
   a_m2 =   3.d0/20.d0
@@ -80,10 +80,10 @@ subroutine CD6(ua, res)
   a_p1 = - a_m1
   a_p2 = - a_m2
   a_p3 = - a_m3
-  idchi = 1.d0/dchi; ideta = 1.d0/deta
+  idxi = 1.d0/dxi; ideta = 1.d0/deta
   do j = jst, jen
   do i = ist, ien
-     res(i,j) = - speed_chi * (a_m3*ua(i-3,j)+a_m2*ua(i-2,j)+a_m1*ua(i-1,j)+a_p1*ua(i+1,j)+a_p2*ua(i+2,j)+a_p3*ua(i+3,j)) * idchi &
+     res(i,j) = - speed_xi * (a_m3*ua(i-3,j)+a_m2*ua(i-2,j)+a_m1*ua(i-1,j)+a_p1*ua(i+1,j)+a_p2*ua(i+2,j)+a_p3*ua(i+3,j)) * idxi &
                 - speed_eta * (a_m3*ua(i,j-3)+a_m2*ua(i,j-2)+a_m1*ua(i,j-1)+a_p1*ua(i,j+1)+a_p2*ua(i,j+2)+a_p3*ua(i,j+3)) * ideta
   enddo
   enddo
@@ -96,18 +96,18 @@ subroutine LELE(ua, res)
   integer  :: i, j
   real(dp), dimension(gist:gien) :: uf_x, ud_x
   real(dp), dimension(gjst:gjen) :: uf_y, ud_y
-  real(dp) :: a_m1, a_0, a_p1, idchi, ideta
+  real(dp) :: a_m1, a_0, a_p1, idxi, ideta
   real(dp) :: b_m2, b_m1, b_0, b_p1, b_p2
   
   !interior nodes
   a_m1 = 1.d0/3.d0; a_0  = 1.d0; a_p1 = a_m1 
   b_m2 = -1.d0/36.d0; b_m1 = -14.d0/18.d0; b_0  = 0.d0; b_p1 = - b_m1; b_p2 = - b_m2
-  idchi = 1.d0/dchi; ideta = 1.d0/deta
+  idxi = 1.d0/dxi; ideta = 1.d0/deta
   
   do j = jst, jen
      uf_x(:)   = ua(:, j)
-     call apply_compact_scheme(gist, gien, uf_x, ud_x, idchi, a_m1, a_0, a_p1, b_m2, b_m1, b_0, b_p1, b_p2)
-     res(ist:ien, j) = res(ist:ien, j) + speed_chi * ud_x(ist:ien)
+     call apply_compact_scheme(gist, gien, uf_x, ud_x, idxi, a_m1, a_0, a_p1, b_m2, b_m1, b_0, b_p1, b_p2)
+     res(ist:ien, j) = res(ist:ien, j) + speed_xi * ud_x(ist:ien)
   enddo
   do i = ist, ien
      uf_y(:)   = ua(i, :)

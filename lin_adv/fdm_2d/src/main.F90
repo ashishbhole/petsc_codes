@@ -21,7 +21,7 @@ use fdm
 implicit none
   ! petsc datatypes
   PetscInt           :: loc
-  PetscScalar        :: chi_p, eta_p, fun
+  PetscScalar        :: xi_p, eta_p, fun
   ! datatypes
   real(dp)           :: runtime
   character(len=128) :: fmt1, fmt2, fmt3, fmt4
@@ -51,11 +51,11 @@ implicit none
   
   ! Creates an object that will manage the communication of 2D regular array that is distributed across some processors. 
   if(stencil_type == 1)then
-    call DMDACreate2d(PETSC_COMM_WORLD, DM_BOUNDARY_PERIODIC, DM_BOUNDARY_PERIODIC, DMDA_STENCIL_STAR, N_chi, N_eta, PETSC_DECIDE, PETSC_DECIDE, 1, stencil_width, &
-                      PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, da, ierr); CHKERRQ(ierr)
+    call DMDACreate2d(PETSC_COMM_WORLD, DM_BOUNDARY_PERIODIC, DM_BOUNDARY_PERIODIC, DMDA_STENCIL_STAR, N_xi, N_eta, PETSC_DECIDE, PETSC_DECIDE, 1, stencil_width, &
+                      PETSC_NULL_INTEGER_ARRAY, PETSC_NULL_INTEGER_ARRAY, da, ierr); CHKERRQ(ierr)
   elseif(stencil_type == 2)then
-    call DMDACreate2d(PETSC_COMM_WORLD, DM_BOUNDARY_PERIODIC, DM_BOUNDARY_PERIODIC, DMDA_STENCIL_BOX, N_chi, N_eta, PETSC_DECIDE, PETSC_DECIDE, 1, stencil_width, &
-                      PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, da, ierr); CHKERRQ(ierr)        
+    call DMDACreate2d(PETSC_COMM_WORLD, DM_BOUNDARY_PERIODIC, DM_BOUNDARY_PERIODIC, DMDA_STENCIL_BOX, N_xi, N_eta, PETSC_DECIDE, PETSC_DECIDE, 1, stencil_width, &
+                      PETSC_NULL_INTEGER_ARRAY, PETSC_NULL_INTEGER_ARRAY, da, ierr); CHKERRQ(ierr)        
   else
     write(*,*) 'please select a stencil type: 1 or 2'
     stop
@@ -65,35 +65,35 @@ implicit none
   call DMCreateGlobalVector(da, ug, ierr); CHKERRQ(ierr)
   ! Returns the global (x,y,z) indices of the lower left corner and size of the local region, excluding ghost points.
   call DMDAGetCorners(da, ibeg, jbeg, PETSC_NULL_INTEGER, &
-                          N_chi_loc, N_eta_loc, PETSC_NULL_INTEGER, ierr); CHKERRQ(ierr)
-  call DMDASetUniformCoordinates(da, chi_min, chi_max, eta_min, eta_max, 0.d0, 0.d0, ierr); CHKERRQ(ierr)
+                          N_xi_loc, N_eta_loc, PETSC_NULL_INTEGER, ierr); CHKERRQ(ierr)
+  call DMDASetUniformCoordinates(da, xi_min, xi_max, eta_min, eta_max, 0.d0, 0.d0, ierr); CHKERRQ(ierr)
   ! This is used to control no of grid points from command line
-  call DMDAGetInfo(da, PETSC_NULL_INTEGER, N_chi, N_eta, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
-                   PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, ierr); CHKERRQ(ierr)
-  call DMDAGetGhostCorners(da, ibeg_ghosted, jbeg_ghosted, PETSC_NULL_INTEGER, N_chi_loc_ghosted, N_eta_loc_ghosted, PETSC_NULL_INTEGER, ierr); CHKERRQ(ierr)
+  call DMDAGetInfo(da, PETSC_NULL_INTEGER, N_xi, N_eta, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
+                   PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_DMBOUNDARYTYPE, PETSC_NULL_DMBOUNDARYTYPE, PETSC_NULL_DMBOUNDARYTYPE, PETSC_NULL_DMDASTENCILTYPE, ierr); CHKERRQ(ierr)
+  call DMDAGetGhostCorners(da, ibeg_ghosted, jbeg_ghosted, PETSC_NULL_INTEGER, N_xi_loc_ghosted, N_eta_loc_ghosted, PETSC_NULL_INTEGER, ierr); CHKERRQ(ierr)
   
-  ist = ibeg ; ien = ibeg+N_chi_loc-1
+  ist = ibeg ; ien = ibeg+N_xi_loc-1
   jst = jbeg ; jen = jbeg+N_eta_loc-1
-  gist = ibeg_ghosted ; gien = ibeg_ghosted+N_chi_loc_ghosted-1
+  gist = ibeg_ghosted ; gien = ibeg_ghosted+N_xi_loc_ghosted-1
   gjst = jbeg_ghosted ; gjen = jbeg_ghosted+N_eta_loc_ghosted-1
   
   ! setting equidistant grid and initial condition on it.
-  call DMDAVecGetArrayF90(da, ug, u, ierr); CHKERRQ(ierr)
-  dchi = (chi_max - chi_min) / dble(N_chi) !deta is dy and dchi is dx
+  call DMDAVecGetArray(da, ug, u, ierr); CHKERRQ(ierr)
+  dxi = (xi_max - xi_min) / dble(N_xi) !deta is dy and dxi is dx
   deta = (eta_max - eta_min) / dble(N_eta)
   do j = jst, jen
   do i = ist, ien
-     chi_p = chi_min+(i-1)*dchi ; eta_p = eta_min+(j-1)*deta
-     call initial_condition(chi_p, eta_p, fun)
+     xi_p = xi_min+i*dxi ; eta_p = eta_min+j*deta
+     call initial_condition(xi_p, eta_p, fun)
      u(i,j) = fun
   enddo
   enddo
-  call DMDAVecRestoreArrayF90(da, ug, u, ierr); CHKERRQ(ierr)
+  call DMDAVecRestoreArray(da, ug, u, ierr); CHKERRQ(ierr)
   
   ! settin time stepping
   time = 0.d0
   iter = 0
-  dt = cfl * dsqrt(dchi*dchi+deta*deta) / (dsqrt(speed_chi**2+speed_eta**2) + 1.d-13)  
+  dt = cfl * dsqrt(dxi*dxi+deta*deta) / (dsqrt(speed_xi**2+speed_eta**2) + 1.d-13)  
   
   if(petsc_ts)then ! solve using PETSc time stepping
   
@@ -134,18 +134,18 @@ implicit none
   
   !compute l2 norm of error
   call VecDuplicate(ug, ue, ierr); CHKERRQ(ierr)
-  call DMDAVecGetArrayF90(da, ue, u, ierr); CHKERRQ(ierr)
+  call DMDAVecGetArray(da, ue, u, ierr); CHKERRQ(ierr)
   do j = jst, jen
   do i = ist, ien
-     chi_p = chi_min+(i-1)*dchi ; eta_p = eta_min+(j-1)*deta
-     call exact_solution(chi_p, eta_p, fun)
+     xi_p = xi_min+i*dxi ; eta_p = eta_min+j*deta
+     call exact_solution(xi_p, eta_p, fun)
      u(i,j) = fun
   enddo
   enddo
-  call DMDAVecRestoreArrayF90(da, ue, u, ierr); CHKERRQ(ierr)
+  call DMDAVecRestoreArray(da, ue, u, ierr); CHKERRQ(ierr)
   call VecAXPY(ue, -1.d0, ug, ierr); CHKERRQ(ierr)
   call VecNorm(ue, NORM_2, err_l2, ierr); CHKERRQ(ierr)
-  print*, sqrt(dchi*deta), err_l2 * dsqrt(1.d0/(N_chi*N_eta))
+  if(rank == 0) print*, sqrt(dxi*deta), err_l2 * dsqrt(1.d0/(dble(N_xi)*dble(N_eta)))
   
   ! destroy petsc objects
   call VecDestroy(ue, ierr); CHKERRQ(ierr)

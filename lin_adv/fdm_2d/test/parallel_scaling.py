@@ -3,7 +3,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 import argparse
 
-os.system('sh ./speedup.sh "1 2 3 4 5 6 7 8 9 10"') 
+os.system('sh ./speedup.sh "1 2 3 4"') 
 
 # read error from file
 data = np.loadtxt('times.txt')

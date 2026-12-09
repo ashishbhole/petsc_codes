@@ -29,24 +29,26 @@ subroutine RHSFunction(ts, time, yg, r, ctx, ierr)
   call DMGetLocalVector(da, localU, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalBegin(da, yg, INSERT_VALUES, localU, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalEnd(da, yg, INSERT_VALUES, localU, ierr); CHKERRQ(ierr)
-  call DMDAVecGetArrayReadF90(da, localU, u, ierr); CHKERRQ(ierr)
-  call DMDAVecGetArrayF90(da, r, res, ierr); CHKERRQ(ierr)
+  call DMDAVecGetArrayRead(da, localU, u, ierr); CHKERRQ(ierr)
+  call DMDAVecGetArray(da, r, res, ierr); CHKERRQ(ierr)
   call finite_diffence_method(u(gist:gien,gjst:gjen), res(ist:ien,jst:jen))
-  call DMDAVecRestoreArrayReadF90(da, localU, u, ierr); CHKERRQ(ierr)
-  call DMDAVecRestoreArrayF90(da, r, res, ierr); CHKERRQ(ierr)
+  call DMDAVecRestoreArrayRead(da, localU, u, ierr); CHKERRQ(ierr)
+  call DMDAVecRestoreArray(da, r, res, ierr); CHKERRQ(ierr)
   call DMRestoreLocalVector(da, localU ,ierr); CHKERRQ(ierr)
 end subroutine RHSFunction
 
 ! can be used to compute time step, save solution and monitor estimates
-subroutine Monitor(ts, step, time, u, ctx, ierr)
+subroutine Monitor(ts, step, t, u, ctx, ierr)
   implicit none
   TS             :: ts
   PetscInt       :: step
-  PetscReal      :: time, u_l2
+  PetscReal      :: t, u_l2
   Vec            :: u
   type(tsdata)   :: ctx
   PetscErrorCode :: ierr
   
+  time = t   ! keep module variable in sync (used when writing solution files)
+  call TSGetTimeStep(ts, dt, ierr); CHKERRQ(ierr)
   call VecNorm(u, NORM_2, u_l2, ierr); CHKERRQ(ierr)
   if(rank == 0)then
     write(*,'(a, i4, 3F8.4)') 'iter, dt, time, l2_norm = ', step, dt, time, u_l2
