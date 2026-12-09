@@ -22,11 +22,13 @@ subroutine finite_diffence_method(ua, res)
     call CD4(ua, res)
   case('CD6')
     call CD6(ua, res)  
+  case('CD8')
+    call CD8(ua, res)
   case('LELE')
     call LELE(ua, res)
   case default
     print*, 'please select a finite difference method in space'
-    print*, 'Available options: CD2, CD4, CD6, LELE'
+    print*, 'Available options: CD2, CD4, CD6, CD8, LELE'
     stop
   end select
 end subroutine finite_diffence_method
@@ -88,6 +90,32 @@ subroutine CD6(ua, res)
   enddo
   enddo
 end subroutine CD6
+
+subroutine CD8(ua, res)
+  implicit none
+  PetscScalar :: ua(gist:gien,gjst:gjen), res(ist:ien,jst:jen)
+  ! Local variables
+  integer  :: i, j
+  real(dp) :: idxi, ideta, a_m4, a_m3, a_m2, a_m1, a_p1, a_p2, a_p3, a_p4
+  
+  a_m4 =   1.d0/280.d0
+  a_m3 = - 4.d0/105.d0
+  a_m2 =   1.d0/5.d0
+  a_m1 = - 4.d0/5.d0
+  a_p1 = - a_m1
+  a_p2 = - a_m2
+  a_p3 = - a_m3
+  a_p4 = - a_m4
+  idxi = 1.d0/dxi; ideta = 1.d0/deta
+  do j = jst, jen
+  do i = ist, ien
+     res(i,j) = - speed_xi * (a_m4*ua(i-4,j)+a_m3*ua(i-3,j)+a_m2*ua(i-2,j)+a_m1*ua(i-1,j) &
+                             +a_p1*ua(i+1,j)+a_p2*ua(i+2,j)+a_p3*ua(i+3,j)+a_p4*ua(i+4,j)) * idxi &
+                - speed_eta * (a_m4*ua(i,j-4)+a_m3*ua(i,j-3)+a_m2*ua(i,j-2)+a_m1*ua(i,j-1) &
+                              +a_p1*ua(i,j+1)+a_p2*ua(i,j+2)+a_p3*ua(i,j+3)+a_p4*ua(i,j+4)) * ideta
+  enddo
+  enddo
+end subroutine CD8
 
 subroutine LELE(ua, res)
   implicit none

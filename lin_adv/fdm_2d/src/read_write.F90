@@ -74,7 +74,7 @@ subroutine get_and_set_parameters()
   final_time = 1.d0 ! Default final time
   call PetscOptionsGetReal(PETSC_NULL_OPTIONS,PETSC_NULL_CHARACTER,'-tfinal',final_time,set,ierr); CHKERRQ(ierr)
   
-   space_disc = 'CD4' ! Default: CD4. Options: CD2, CD4, CD6, LELE
+   space_disc = 'CD4' ! Default: CD4. Options: CD2, CD4, CD6, CD8, LELE
    call PetscOptionsGetString(PETSC_NULL_OPTIONS,PETSC_NULL_CHARACTER,'-space_disc',space_disc,set,ierr); CHKERRQ(ierr)
   
   itmax = 10000000 ! Default: large value
@@ -93,11 +93,13 @@ subroutine get_and_set_parameters()
     stencil_width = 2; stencil_type = 1
   case('CD6')
     stencil_width = 3; stencil_type = 1
+  case('CD8')
+    stencil_width = 4; stencil_type = 1
   case('LELE')
     stencil_width = 10; stencil_type = 1
   case default
     print*, 'please select a finite difference method in space'
-    print*, 'Available options: CD2, CD4, CD6'
+    print*, 'Available options: CD2, CD4, CD6, CD8, LELE'
     stop
   end select
   
