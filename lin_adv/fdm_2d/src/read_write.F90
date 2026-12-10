@@ -2,8 +2,6 @@ module read_write
 #include <petsc/finclude/petscsys.h>
 #include <petsc/finclude/petscvec.h>
 #include <petsc/finclude/petscdmda.h>
-use petscsys
-use petscvec
 use petscdmda
 use double
 use variables
@@ -15,14 +13,12 @@ subroutine save_solution(iter, ug)
   implicit none
   PetscInt       :: iter
   Vec            :: ug
-  DM             :: da
   Vec            :: ul
   character(30) :: filename
   PetscScalar, pointer :: ua(:,:)
   integer       :: i, j
   PetscViewer   :: viewer
   
-  call TSGetDM(ts, da, ierr); CHKERRQ(ierr)
   call DMGetLocalVector(da, ul, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalBegin(da, ug, INSERT_VALUES, ul, ierr); CHKERRQ(ierr)
   call DMGlobalToLocalEnd(da, ug, INSERT_VALUES, ul, ierr); CHKERRQ(ierr)

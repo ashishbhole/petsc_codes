@@ -4,11 +4,9 @@ module variables
 #include <petsc/finclude/petscdmda.h>
 #include <petsc/finclude/petscvec.h>
 #include <petsc/finclude/petscts.h>
-use petscsys
-use petscdm
-use petscdmda
-use petscvec
-use petscts
+! only PETSc types (DM, TS, Vec) are needed here: the *def module provides them
+! without the large interface blocks, which keeps every module using 'variables' fast to compile
+use petsctsdef
 use double
 implicit none
 

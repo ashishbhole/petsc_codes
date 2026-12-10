@@ -1,6 +1,5 @@
 module auxillary_conditions
 #include <petsc/finclude/petscsys.h>
-use petscsys
 use double
 use variables
 implicit none

@@ -1,8 +1,6 @@
 module fdm
 #include <petsc/finclude/petscsys.h>
 #include <petsc/finclude/petscvec.h>
-use petscsys
-use petscvec
 use double
 use variables
 implicit none

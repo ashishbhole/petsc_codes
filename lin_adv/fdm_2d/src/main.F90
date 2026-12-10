@@ -7,10 +7,8 @@ program main
 #include <petsc/finclude/petscdm.h>
 #include <petsc/finclude/petscdmda.h>
 #include <petsc/finclude/petscts.h>
-use petscsys
-use petscdm
-use petscdmda
 use petscts
+use petscdmda
 ! add modules here
 use double
 use variables

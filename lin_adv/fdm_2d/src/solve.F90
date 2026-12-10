@@ -2,7 +2,6 @@ module solve
 #include <petsc/finclude/petscsys.h>
 #include <petsc/finclude/petscts.h>
 #include <petsc/finclude/petscdmda.h>
-use petscsys
 use petscts
 use petscdmda
 use double
