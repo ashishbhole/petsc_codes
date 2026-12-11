@@ -1,7 +1,6 @@
 module read_write
 #include <petsc/finclude/petscsys.h>
 #include <petsc/finclude/petscvec.h>
-use petscsys
 use petscvec
 use double
 use variables
@@ -17,7 +16,6 @@ Vec            :: uall
 character(30) :: filename
 PetscScalar, pointer :: ua(:)
 integer       :: i
-PetscOffset   :: index_u
 
 call VecScatterCreateToZero(ug, vsc, uall, ierr)
 CHKERRQ(ierr)
@@ -28,7 +26,7 @@ CHKERRQ(ierr)
 call VecScatterDestroy(vsc, ierr); CHKERRQ(ierr)
 
 if(rank==0)then
-  call VecGetArrayF90(uall, ua, ierr); CHKERRQ(ierr)
+  call VecGetArray(uall, ua, ierr); CHKERRQ(ierr)
 
   write(filename, '(a,i7.7,a)') 'solution_', iter, '.dat'
   open(10,file=trim(filename))
@@ -38,7 +36,7 @@ if(rank==0)then
                   ua(dof*(i-1)+1), ua(dof*(i-1)+2), ua(dof*(i-1)+3)
   enddo  
   close(10)
-  call VecRestoreArrayF90(uall, ua, ierr); CHKERRQ(ierr)
+  call VecRestoreArray(uall, ua, ierr); CHKERRQ(ierr)
 endif
 call VecDestroy(uall,ierr); CHKERRQ(ierr)
 
@@ -63,7 +61,7 @@ endif
 
 call MPI_Barrier(PETSC_COMM_WORLD, ierr)
 
-call MPI_Bcast(stencil_width, 1, MPI_int, 0, PETSC_COMM_WORLD, ierr)
+call MPI_Bcast(stencil_width, 1, MPI_INTEGER, 0, PETSC_COMM_WORLD, ierr)
 call MPI_Bcast(space_disc,64,MPI_CHARACTER,0,PETSC_COMM_WORLD,ierr)
 call MPI_Bcast(nu_coeff, 1, MPI_DOUBLE_PRECISION, 0, PETSC_COMM_WORLD, ierr)
 

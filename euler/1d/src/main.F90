@@ -7,10 +7,8 @@ program main
 #include <petsc/finclude/petscdm.h>
 #include <petsc/finclude/petscdmda.h>
 #include <petsc/finclude/petscts.h>
-use petscsys
-use petscdm
-use petscdmda
 use petscts
+use petscdmda
 ! add modules here
 use double
 use variables
@@ -53,8 +51,8 @@ call set_and_braodcast_parameters(ctx)
 
 ! Creates an object that will manage the communication of one-dimensional regular array data
 ! that is distributed across some processors. 
-call DMDACreate1d(PETSC_COMM_WORLD, DM_BOUNDARY_GHOSTED, ctx%g%Np, 3, stencil_width, &
-                  PETSC_NULL_INTEGER, da, ierr) 
+call DMDACreate1d(PETSC_COMM_WORLD, DM_BOUNDARY_GHOSTED, ctx%g%Np, dof, stencil_width, &
+                  PETSC_NULL_INTEGER_ARRAY, da, ierr)
 CHKERRQ(ierr)
 call DMSetFromOptions(da, ierr) 
 CHKERRQ(ierr)
@@ -68,8 +66,8 @@ CHKERRQ(ierr)
 ! This is used to control no of grid points from command line
 call DMDAGetInfo(da, PETSC_NULL_INTEGER, ctx%g%Np, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
         PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
-        PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
-        PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, ierr)
+        PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, PETSC_NULL_DMBOUNDARYTYPE, PETSC_NULL_DMBOUNDARYTYPE, &
+        PETSC_NULL_DMBOUNDARYTYPE, PETSC_NULL_DMDASTENCILTYPE, ierr)
 CHKERRQ(ierr)
 call DMDAGetGhostCorners(da, ctx%g%ibeg_ghosted, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
                              ctx%g%nloc_ghosted, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, ierr)
@@ -83,7 +81,7 @@ ctx%g%dx = (ctx%g%xmax - ctx%g%xmin) / dble(ctx%g%Np)
 do i = ist, ien
    xp = (i-1)*ctx%g%dx ; loc = i-1
    call initial_condition(xp, fun)
-   call VecSetValuesBlocked(ug, one, loc, fun, INSERT_VALUES, ierr)
+   call VecSetValuesBlocked(ug, one, [loc], fun, INSERT_VALUES, ierr)
    CHKERRQ(ierr)
 enddo
 call VecAssemblyBegin(ug, ierr); CHKERRQ(ierr)
@@ -155,7 +153,7 @@ call VecDuplicate(ug, ue, ierr); CHKERRQ(ierr)
 do i = ist, ien
    xp = (i-1)*ctx%g%dx ; loc = i-1
    call exact_solution(xp, fun, ctx)
-   call VecSetValuesBlocked(ue, one, loc, fun, INSERT_VALUES, ierr)
+   call VecSetValuesBlocked(ue, one, [loc], fun, INSERT_VALUES, ierr)
    CHKERRQ(ierr)
 enddo
 call VecAssemblyBegin(ue, ierr); CHKERRQ(ierr)

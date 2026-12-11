@@ -1,40 +1,32 @@
 .SUFFIXES:
-FC      = mpif90
-GIT_VERSION = $(shell git describe --abbrev=8 --dirty --always)
-FFLAGS  = -O3 -I$(PETSC_DIR)/include \
-		-DVERSION=\"$(GIT_VERSION)\"
-LDFLAGS = -lpetsc -L$(PETSC_DIR)/$(PETSC_ARCH)/lib -L/usr/lib64
+FC          = mpif90
+OPT        ?= -O3
+GIT_VERSION := $(shell git describe --abbrev=8 --dirty --always)
+FFLAGS      = $(OPT) -ffree-line-length-none -I$(PETSC_DIR)/include
+LDFLAGS     = -L$(PETSC_DIR)/$(PETSC_ARCH)/lib -Wl,-rpath,$(PETSC_DIR)/$(PETSC_ARCH)/lib -lpetsc -L/usr/lib64
 
-SRC  = $(wildcard *.F90)
-OBJ  = $(patsubst %.F90,%.o,$(SRC))
-MOD  = double.mod variables.mod read_write.mod auxillary_conditions.mod \
-	fdm.mod solve.mod
+OBJ    = double.o variables.o read_write.o auxillary_conditions.o fdm.o solve.o main.o
+TARGET = exe
 
-TARGET  = exe
+$(TARGET): $(OBJ)
+	$(FC) -o $@ $(OBJ) $(LDFLAGS)
 
-$(TARGET): $(OBJ) $(MOD)
-	$(FC) -o $(TARGET) $(OBJ) $(LDFLAGS)
+# one compile per file: produces both the .o and the .mod
+%.o: %.F90
+	$(FC) $(FFLAGS) -c $<
 
-double.mod: double.F90
-	$(FC) -c $(FFLAGS) double.F90
+# only main.F90 needs the version string
+main.o: FFLAGS += -DVERSION=\"$(GIT_VERSION)\"
 
-variables.mod: variables.F90 double.mod
-	$(FC) -c $(FFLAGS) variables.F90
-
-read_write.mod: read_write.F90 variables.mod double.mod
-	$(FC) -c $(FFLAGS) read_write.F90
-
-auxillary_conditions.mod: auxillary_conditions.F90 variables.mod double.mod
-	$(FC) -c $(FFLAGS) auxillary_conditions.F90
-
-fdm.mod: fdm.F90 variables.mod double.mod
-	$(FC) -c $(FFLAGS) fdm.F90
-
-solve.mod: solve.F90 variables.mod double.mod
-	$(FC) -c $(FFLAGS) solve.F90
-
-%.o: %.F90 $(MOD)
-	$(FC) $(FFLAGS) -c -o $@ $<
+# module dependencies (an object depends on the objects of the modules it uses)
+variables.o:            double.o
+read_write.o:           double.o variables.o
+auxillary_conditions.o: double.o variables.o
+fdm.o:                  double.o variables.o
+solve.o:                double.o variables.o fdm.o read_write.o auxillary_conditions.o
+main.o:                 double.o variables.o auxillary_conditions.o read_write.o solve.o fdm.o
 
 clean:
-	rm -f *.mod *.o $(OBJ) $(TARGET) *.dat
+	rm -f *.mod *.o $(TARGET) *.dat
+
+.PHONY: clean
